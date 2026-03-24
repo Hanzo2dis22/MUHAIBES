@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HANZO2DIS | MUHAIBES PRO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-glow: #00ffcc; 
+            --bg-black: #050505;
+            --card-gray: #121212;
+            --error-red: #ff3131;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* خلفية بنمط تقني */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%; height: 100%;
+            background: linear-gradient(rgba(0, 255, 204, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 255, 204, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+
+        h1 { font-size: 3rem; letter-spacing: 10px; margin: 0; color: var(--primary-glow); text-shadow: 0 0 20px var(--primary-glow); }
+        .subtitle { color: #444; font-size: 0.8rem; letter-spacing: 5px; margin-bottom: 20px; }
+
+        .settings-btn {
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid var(--primary-glow);
+            color: var(--primary-glow);
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .settings-btn:hover { background: var(--primary-glow); color: black; box-shadow: 0 0 20px var(--primary-glow); }
+
+        .panel {
+            background: var(--card-gray);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            margin-bottom: 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type=range] { width: 250px; accent-color: var(--primary-glow); cursor: pointer; }
+        .count-text { font-size: 1.8rem; color: var(--primary-glow); }
+
+        /* منطقة اللعب - الأيدي الكبيرة */
+        .game-grid {
+            display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 25px; max-width: 90%; padding: 20px;
+        }
+
+        .hand-container {
+            display: flex; flex-direction: column; align-items: center;
+            transition: 0.3s;
+        }
+
+        .hand-number {
+            font-size: 1.5rem; /* رقم كبير وواضح */
+            color: var(--primary-glow);
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .hand-large {
+            width: 120px; /* حجم يد كبير جداً */
+            height: 120px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px; /* حجم الإيموجي */
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hand-large:hover {
+            border-color: var(--primary-glow);
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.2);
+        }
+
+        /* الحالات */
+        .winner { border-color: var(--primary-glow) !important; box-shadow: 0 0 40px var(--primary-glow) !important; background: rgba(0, 255, 204, 0.1) !important; }
+        .loser { opacity: 0.1; filter: grayscale(1); pointer-events: none; }
+
+        #status-bar { margin-top: 30px; font-size: 1.5rem; font-weight: bold; height: 40px; }
+
+        .reset-btn {
+            margin-top: 20px; padding: 12px 50px; background: transparent;
+            color: var(--primary-glow); border: 2px solid var(--primary-glow);
+            font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .reset-btn:hover { background: var(--primary-glow); color: black; }
+
+        /* حقوق HANZO2DIS */
+        .footer-branding {
+            position: fixed; bottom: 20px;
+            font-size: 0.9rem; color: #333;
+            letter-spacing: 4px;
+        }
+        .footer-branding b { color: var(--primary-glow); text-shadow: 0 0 10px var(--primary-glow); }
+
+        @media (max-width: 600px) {
+            .hand-large { width: 90px; height: 90px; font-size: 45px; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>MUHAIBES</h1>
+    <div class="subtitle">POWERED BY HANZO2DIS</div>
+
+    <button class="settings-btn" onclick="toggleMenu()">⚙️ التحكم بالنظام</button>
+
+    <div class="panel" id="settingsPanel">
+        <label>اختر عدد الأيدي:</label>
+        <input type="range" id="handRange" min="2" max="10" value="4" oninput="updateHands(this.value)">
+        <div class="count-text" id="countDisplay">4</div>
+    </div>
+
+    <div class="game-grid" id="mainGrid"></div>
+
+    <div id="status-bar">أين يختبئ الخاتم؟</div>
+    <button class="reset-btn" onclick="init()">بدء جولة جديدة</button>
+
+    <div class="footer-branding">
+        ALL RIGHTS RESERVED TO <b>HANZO2DIS</b> © 2026
+    </div>
+
+    <script>
+        const grid = document.getElementById('mainGrid');
+        const statusBar = document.getElementById('status-bar');
+        const countDisplay = document.getElementById('countDisplay');
+        const panel = document.getElementById('settingsPanel');
+        
+        let targetIdx;
+        let isPlaying = true;
+        let handCount = 4;
+
+        function toggleMenu() {
+            panel.style.display = (panel.style.display === "flex") ? "none" : "flex";
+        }
+
+        function updateHands(val) {
+            handCount = parseInt(val);
+            countDisplay.innerText = val;
+            init();
+        }
+
+        function init() {
+            grid.innerHTML = '';
+            targetIdx = Math.floor(Math.random() * handCount);
+            isPlaying = true;
+            statusBar.innerText = "طِلّع المحيبس!";
+            statusBar.style.color = "#fff";
+
+            for (let i = 0; i < handCount; i++) {
+                const container = document.createElement('div');
+                container.className = 'hand-container';
+                
+                const label = document.createElement('div');
+                label.className = 'hand-number';
+                label.innerText = (i + 1); // أرقام بسيطة 1, 2, 3
+
+                const box = document.createElement('div');
+                box.className = 'hand-large';
+                box.innerHTML = '✊';
+                box.onclick = () => verify(i, box);
+
+                container.appendChild(label);
+                container.appendChild(box);
+                grid.appendChild(container);
+            }
+        }
+
+        function verify(idx, el) {
+            if (!isPlaying) return;
+            if (idx === targetIdx) {
+                el.innerHTML = '💍';
+                el.classList.add('winner');
+                statusBar.innerText = "عاشت إيدك! المحيبس هنا 🎉";
+                statusBar.style.color = "var(--primary-glow)";
+                isPlaying = false;
+            } else {
+                el.innerHTML = '✋';
+                el.classList.add('loser');
+                statusBar.innerText = "بـات! جرب ثانية";
+                statusBar.style.color = "var(--error-red)";
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
